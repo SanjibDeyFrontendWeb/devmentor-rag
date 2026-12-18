@@ -20,11 +20,18 @@ export const uploadLimiter = rateLimit({
   keyGenerator: byUser,
   message: message('Upload limit reached (15 per hour). Try again later.'),
 });
-/** Brute-force protection for login/register. */
+/**
+ * Brute-force protection for login/register. Keyed by IP + email: behind the
+ * Vercel proxy many visitors can share one IP, so an IP-only key would let one
+ * busy minute lock everyone out, while guessing one account's password is still capped.
+ */
+const byIpAndEmail = (req) =>
+  `${ipKeyGenerator(req.ip ?? 'unknown')}:${String(req.body?.email ?? '').trim().toLowerCase()}`;
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
+  keyGenerator: byIpAndEmail,
   message: message('Too many attempts. Please try again in 15 minutes.'),
 });
