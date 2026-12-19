@@ -5,6 +5,7 @@
 import { cva } from 'class-variance-authority';
 import { AlertTriangle, Loader2, RotateCw, X } from 'lucide-react';
 import { forwardRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 /* ------------------------------------------------------------ Button */
 const buttonVariants = cva(
@@ -187,7 +188,8 @@ export function Dialog({ open, onClose, title, description, children }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Portal to <body>: Page's entry animation creates a containing block, which would clip a fixed backdrop.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex animate-fade-in items-end justify-center bg-slate-950/40 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={onClose}
@@ -210,7 +212,8 @@ export function Dialog({ open, onClose, title, description, children }) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 export function PageHeader({ title, description, actions, eyebrow }) {
